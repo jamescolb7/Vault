@@ -9,9 +9,6 @@ import {
 
 import type { Route } from "./+types/root"
 import "./app.css"
-import { SidebarInset, SidebarProvider } from "./components/ui/sidebar"
-import { AppSidebar } from "./components/sidebar"
-import Header from "./components/header"
 
 export function Layout({ children }: { children: React.ReactNode }) {
   return (
@@ -23,22 +20,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <Links />
       </head>
       <body className="dark">
-        <SidebarProvider
-          className="flex-col"
-          style={{ "--header-height": "3rem" } as React.CSSProperties}
-        >
-          <Header />
-          <div className="flex flex-1">
-            <AppSidebar />
-            <SidebarInset className="min-w-0">
-              <div className="m-6">
-                {children}
-              </div>
-            </SidebarInset>
-          </div>
-          <ScrollRestoration />
-          <Scripts />
-        </SidebarProvider>
+        {children}
+        <ScrollRestoration />
+        <Scripts />
       </body>
     </html>
   )
