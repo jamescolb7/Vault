@@ -18,14 +18,13 @@ import {
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "./ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import { cn } from "cn";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
+import { useMutation, useQuery } from "@tanstack/react-query";
+
+import { api } from "~/lib/api";
+import { meQuery, queryClient } from "~/lib/query";
 
 const data = {
-	user: {
-		name: "James",
-		email: "vault@jamescolb.com",
-		avatar: "/",
-	},
 	items: [
 		{
 			title: "Home",
@@ -52,6 +51,16 @@ const data = {
 
 export function AppSidebar({ className, ...props }: React.ComponentProps<typeof Sidebar>) {
 	const { isMobile } = useSidebar();
+	const navigate = useNavigate();
+	const { data: user } = useQuery(meQuery);
+
+	const logout = useMutation({
+		mutationFn: api.logout,
+		onSettled: () => {
+			queryClient.clear();
+			navigate("/login", { replace: true });
+		},
+	});
 
 	return (
 		<Sidebar
@@ -90,13 +99,14 @@ export function AppSidebar({ className, ...props }: React.ComponentProps<typeof 
 								}
 							>
 								<Avatar className="h-8 w-8 rounded-lg grayscale">
-									{/* <AvatarImage src={data.user.avatar} alt={data.user.name} /> */}
-									<AvatarFallback className="rounded-lg">J</AvatarFallback>
+									<AvatarFallback className="rounded-lg">
+										{user?.name.charAt(0).toUpperCase()}
+									</AvatarFallback>
 								</Avatar>
 								<div className="grid flex-1 text-left text-sm leading-tight">
-									<span className="truncate font-medium">{data.user.name}</span>
+									<span className="truncate font-medium">{user?.name}</span>
 									<span className="truncate text-xs text-muted-foreground">
-										{data.user.email}
+										{user?.email}
 									</span>
 								</div>
 								<EllipsisVerticalIcon className="ml-auto size-4" />
@@ -107,7 +117,7 @@ export function AppSidebar({ className, ...props }: React.ComponentProps<typeof 
 								align="end"
 								sideOffset={4}
 							>
-								<DropdownMenuItem>
+								<DropdownMenuItem onClick={() => logout.mutate()} disabled={logout.isPending}>
 									<LogOutIcon />
 									Log out
 								</DropdownMenuItem>
